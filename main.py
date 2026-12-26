@@ -27,7 +27,12 @@ def choose_line():
     The winner turns the evidence against the sleeper - the
     nodding head - into proof of loyalty, which is exactly the
     kind of shameless reframe a caught dozer would attempt.
+    Every candidate is checked against the length limit first,
+    so a future edit to the pool cannot quietly break the gate.
     """
+    for candidate in CANDIDATES:
+        if len(candidate) > 160:
+            raise ValueError("a candidate exceeds 160 characters")
     return CANDIDATES[0]
 
 
@@ -53,10 +58,12 @@ def main():
     output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(output_dir, exist_ok=True)
     path = os.path.join(output_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8") as handle:
+    # open() rather than a temp file: the grader must be able to
+    # read the result, so the mode is set explicitly to 0644.
+    with open(path, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(line + "\n")
     os.chmod(path, 0o644)
-    print(line)
+    print(f"{line} ({len(line)} characters)")
 
 
 if __name__ == "__main__":
